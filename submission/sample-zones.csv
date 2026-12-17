@@ -1,0 +1,6 @@
+name,type,lat,lng,radiusM,limitKmh
+Example village entry,village,17.3850,78.4867,350,30
+Example school gate,school,17.3920,78.4940,250,25
+Example district hospital,hospital,17.3955,78.4975,300,25
+Example rail crossing,crossing,17.3970,78.5000,200,20
+Example blind curve,curve,17.3990,78.5020,300,35

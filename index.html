@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GatiRaksha — Safer Speeds for Rural Roads</title>
+<meta name="description" content="Offline-first phone speed guardian for village, school and curve zones on rural Indian roads. Voice alerts in English, Hindi and Telugu. No account, no hardware.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="brand"><div class="logo" aria-hidden="true">GR</div><div><h1>GatiRaksha</h1><p>Safer speeds on rural roads · Theme 01</p></div></div>
+  <div class="top-actions">
+    <label class="field">Alert language
+      <select id="lang" aria-label="Alert language"><option value="en">English</option><option value="hi">Hindi</option><option value="te">Telugu</option></select>
+    </label>
+    <label class="switch"><input type="checkbox" id="voice" checked> Voice + vibration</label>
+    <span class="badge" id="netBadge">Offline-ready · No account</span>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Road Safety Hackathon 2027 · IIT Madras CoERS</p>
+      <h2>Slow down <em>before</em> the village, school or curve.</h2>
+      <p class="lead">A phone-only speed guardian. It warns early in English, Hindi or Telugu, works offline after first load, and gives fleets and panchayats a measurable speed-compliance report. No new hardware.</p>
+      <ul class="chips" aria-label="Key facts">
+        <li>₹0 hardware</li><li>3 languages</li><li>GPS stays on device</li><li>24/24 tests</li>
+      </ul>
+      <div class="cta">
+        <button id="demoBtn" class="primary">▶ Run demo drive</button>
+        <button id="gpsBtn">Use live GPS</button>
+        <button id="pauseBtn" disabled>Pause</button>
+        <button id="stopBtn" disabled>Stop</button>
+        <label class="field">Demo speed
+          <select id="demoSpeed" aria-label="Demo speed"><option value="850">1×</option><option value="420">2×</option><option value="200">4×</option></select>
+        </label>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="demoProgress"></div></div>
+      <p class="note" id="modeNote">Demo uses a <strong>labelled synthetic trace and synthetic zones</strong>. Live GPS uses your real phone location and speed; nothing leaves this device.</p>
+    </div>
+    <div class="dash" id="dash">
+      <div class="gauge" role="img" aria-label="Speed gauge">
+        <svg viewBox="0 0 200 120" aria-hidden="true">
+          <path d="M20 105 A85 85 0 0 1 180 105" fill="none" stroke="#1b2b47" stroke-width="16" stroke-linecap="round"/>
+          <path id="gaugeArc" d="M20 105 A85 85 0 0 1 180 105" fill="none" stroke="#2ee66b" stroke-width="16" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+        </svg>
+        <div class="speed"><span id="speed">0</span><small>km/h</small></div>
+      </div>
+      <div class="limit">Limit <strong id="limit">—</strong> <span id="overBy" class="over"></span></div>
+      <div class="status safe" id="status" role="status" aria-live="polite">Ready. Run the demo or start GPS.</div>
+      <div class="zone-line"><span id="zoneName">No zone yet</span><span id="zoneDist"></span></div>
+      <p class="guidance" id="guidance">Early warning distance grows with your speed, so slowing stays gentle.</p>
+      <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      <p class="note small" id="gpsMeta"></p>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="How it works">
+    <article><span>1</span><h3>Load verified zones</h3><p>Panchayat, school or fleet imports its own village, school, curve, hospital and crossing zones by CSV. Zones stay saved on the phone.</p></article>
+    <article><span>2</span><h3>Get warned early</h3><p>Voice and vibration before the hazard, in your language, with distance and gentle slow-down guidance. Eyes stay on the road.</p></article>
+    <article><span>3</span><h3>Prove the change</h3><p>Every trip ends with compliance %, risk score, grade and exports. Baseline vs alerts-on is measured on the same route.</p></article>
+  </section>
+
+  <section class="grid">
+    <article class="card wide">
+      <h3>Road view <span class="tag">schematic, not a map</span></h3>
+      <canvas id="road" width="920" height="360" role="img" aria-label="Schematic road with hazard zones and vehicle"></canvas>
+      <p class="note small" id="roadSummary">Vehicle has not started. Three demo zones ahead: village 30, school 25, curve 35 km/h.</p>
+      <div class="legend"><span class="dot village"></span>Village <span class="dot school"></span>School <span class="dot curve"></span>Curve <span class="dot hospital"></span>Hospital <span class="dot crossing"></span>Crossing <span class="dot vehicle"></span>You</div>
+    </article>
+    <article class="card">
+      <h3>Trip report <span class="grade" id="stGrade" title="Trip grade">—</span></h3>
+      <dl class="stats">
+        <div><dt>Distance</dt><dd id="stDist">0.0 km</dd></div>
+        <div><dt>Max speed</dt><dd id="stMax">0 km/h</dd></div>
+        <div><dt>Zone compliance</dt><dd id="stComp">100%</dd></div>
+        <div><dt>Risk score</dt><dd id="stRisk">0 / 100</dd></div>
+        <div><dt>Alerts</dt><dd id="stAlerts">0</dd></div>
+        <div><dt>Overspeed time</dt><dd id="stOver">0 s</dd></div>
+        <div><dt>Harsh braking</dt><dd id="stHarsh">0</dd></div>
+        <div><dt>Zone samples</dt><dd id="stZoneSamples">0</dd></div>
+      </dl>
+      <div class="row"><button id="exportCsv">Export events CSV</button><button id="exportJson">Export report JSON</button><button id="copySummary">Copy pilot summary</button></div>
+      <p class="note" id="lastTrip"></p>
+    </article>
+    <article class="card">
+      <h3>Hazard zones</h3>
+      <ul id="zoneList" class="zones"></ul>
+      <details><summary>Import real zones (CSV)</summary>
+        <p class="note">Columns: name,type,lat,lng,radiusM,limitKmh. Types: village, school, curve, hospital, crossing. A district, school or fleet loads its own verified zones. Imported zones are saved on this device only.</p>
+        <label class="field">Zone CSV<textarea id="csv" rows="4" placeholder="name,type,lat,lng,radiusM,limitKmh"></textarea></label>
+        <div class="row"><button id="importBtn">Import zones</button><button id="sampleBtn">Load sample CSV</button><button id="resetZonesBtn">Restore demo zones</button></div>
+        <span id="importMsg" class="note" role="status"></span>
+      </details>
+      <div class="row"><button id="addZoneBtn">Add zone at current position</button></div>
+    </article>
+    <article class="card">
+      <h3>Alert log</h3>
+      <ol id="log" class="log"><li>No alerts yet.</li></ol>
+    </article>
+    <article class="card">
+      <h3>Pilot measurement plan</h3>
+      <table class="pilot">
+        <thead><tr><th>Metric</th><th>Baseline (2 wks)</th><th>Alerts on (2 wks)</th></tr></thead>
+        <tbody>
+          <tr><td>Zone compliance %</td><td>Measured, alerts off</td><td>Target: rise</td></tr>
+          <tr><td>Overspeed seconds / trip</td><td>Measured</td><td>Target: fall</td></tr>
+          <tr><td>Max zone speed</td><td>Measured</td><td>Target: fall</td></tr>
+          <tr><td>Harsh braking events</td><td>Measured</td><td>Must not rise</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Same school-van route, 10–20 locally verified zones. No crash-reduction claim until field data exists. The app is the measuring instrument.</p>
+    </article>
+    <article class="card wide">
+      <h3>Why this can work in a pilot</h3>
+      <div class="cols">
+        <p><strong>Who deploys:</strong> school-van and bus fleets, panchayats, district road-safety cells. One phone per vehicle, zones verified locally.</p>
+        <p><strong>Cost:</strong> ₹0 hardware for phone owners. Optional dashboard mount only. No data plan needed after zones load, installable as an offline web app.</p>
+        <p><strong>Honest limits:</strong> GPS can drift under trees and in ghats. Demo zones are synthetic. Real impact needs a field pilot, not a claim.</p>
+      </div>
+    </article>
+  </section>
+</main>
+<footer>GatiRaksha prototype · Synthetic demo data labelled · Live GPS stays on-device · Built for Theme 01: Safer Speeds on Rural Roads and Highways</footer>
+<script src="core.js"></script><script src="app.js"></script>
+</body></html>
